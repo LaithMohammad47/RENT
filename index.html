@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مجمع أبو ناصر | لوحة تحكم إدارة العقارات والمستأجرين</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root{
+    --ink:#0f172a;
+    --indigo:#4338ca;
+    --indigo-deep:#1e1b4b;
+    --indigo-soft:#eef2ff;
+    --clay:#c2622d;
+    --clay-soft:#fbe9de;
+    --sand:#f7f3ec;
+    --emerald:#15803d;
+    --emerald-soft:#e7f6ec;
+    --rose:#be123c;
+    --rose-soft:#fde8ec;
+    --bg:#f8fafc;
+    --surface:#ffffff;
+    --surface-2:#f8f9fb;
+    --border:#e7e9ee;
+    --text:#0f172a;
+    --text-soft:#64748b;
+    --text-faint:#94a3b8;
+    --sidebar-bg:#13112b;
+    --sidebar-text:#a8a6c4;
+  }
+  [data-theme="dark"]{
+    --bg:#0b0d16;
+    --surface:#13151f;
+    --surface-2:#191c28;
+    --border:#262a3a;
+    --text:#eef0f7;
+    --text-soft:#9aa0b8;
+    --text-faint:#666c87;
+    --indigo-soft:#1c1b3a;
+    --clay-soft:#2c2018;
+    --emerald-soft:#102219;
+    --rose-soft:#2a121a;
+    --sidebar-bg:#0a0915;
+    --sidebar-text:#8d8bb0;
+  }
+  body{
+    font-family:'Cairo', sans-serif;
+    background-color:var(--bg);
+    color:var(--text);
+    transition:background-color .25s ease, color .25s ease;
+  }
+  .num{ font-variant-numeric: tabular-nums; }
+  ::-webkit-scrollbar{width:6px;height:6px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+  ::-webkit-scrollbar-thumb:hover{background:var(--text-faint);}
+
+  .surface{ background-color:var(--surface); border-color:var(--border); }
+  .surface-2{ background-color:var(--surface-2); }
+  .text-main{ color:var(--text); }
+  .text-soft{ color:var(--text-soft); }
+  .text-faint{ color:var(--text-faint); }
+  .border-base{ border-color:var(--border); }
+
+  .sidebar{ background:var(--sidebar-bg); color:var(--sidebar-text); }
+
+  .tab-btn.active{ background:var(--indigo); color:#fff; box-shadow:0 8px 18px -8px rgba(67,56,202,.55); }
+  .tab-btn:not(.active):hover{ background:rgba(255,255,255,.06); color:#fff; }
+
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+  .animate-fade-in{ animation:fadeIn .35s ease; }
+
+  @keyframes pulseRing{
+    0%{ box-shadow:0 0 0 0 rgba(190,18,60,.45); }
+    70%{ box-shadow:0 0 0 8px rgba(190,18,60,0); }
+    100%{ box-shadow:0 0 0 0 rgba(190,18,60,0); }
+  }
+  .ring-pulse{ animation:pulseRing 2s infinite; }
+
+  .stat-card{ position:relative; overflow:hidden; }
+  .stat-card::after{
+    content:"";
+    position:absolute; inset:0;
+    background:linear-gradient(135deg, transparent 40%, rgba(67,56,202,.04) 100%);
+    pointer-events:none;
+  }
+
+  /* Pulse strip (signature element) */
+  .pulse-strip{ display:flex; gap:10px; overflow-x:auto; padding-bottom:6px; }
+  .pulse-day{
+    flex:0 0 auto; width:84px; border-radius:16px; padding:10px 8px;
+    text-align:center; border:1px solid var(--border); background:var(--surface-2);
+    cursor:pointer; transition:transform .15s ease, border-color .15s ease;
+  }
+  .pulse-day:hover{ transform:translateY(-3px); }
+  .pulse-day.has-due{ border-color:#c2622d55; }
+  .pulse-day.has-overdue{ border-color:#be123c66; }
+  .pulse-dot{ width:6px;height:6px;border-radius:50%; display:inline-block; margin:0 1px; }
+
+  .toggle-track{ width:46px; height:26px; border-radius:999px; background:var(--border); position:relative; transition:.2s; cursor:pointer; }
+  .toggle-track.on{ background:var(--indigo); }
+  .toggle-thumb{ position:absolute; top:3px; right:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:.2s; }
+  .toggle-track.on .toggle-thumb{ right:23px; }
+
+  .modal-backdrop{ background:rgba(8,9,16,.55); backdrop-filter: blur(2px); }
+
+  .btn-wa{ background:#1fb854; }
+  .btn-wa:hover{ background:#179e48; }
+
+  input[type="text"], input[type="number"], input[type="tel"], input[type="email"], input[type="date"], select{
+    background:var(--surface); color:var(--text); border-color:var(--border);
+  }
+  input::placeholder{ color:var(--text-faint); }
+
+  table{ color:var(--text); }
+  thead tr{ background:var(--surface-2); border-color:var(--border); color:var(--text-soft); }
+  tbody tr{ border-color:var(--border); }
+  tbody tr:hover{ background:var(--surface-2); }
+
+  .chip{ font-size:11px; font-weight:700; padding:3px 10px; border-radius:999px; border:1px solid; }
+
+  @media print{
+    body *{ visibility:hidden; }
+    #print-area, #print-area *{ visibility:visible; }
+    #print-area{ position:absolute; inset:0; }
+  }
+</style>
+</head>
+<body class="text-main antialiased overflow-x-hidden" data-theme="light">
+
+<div class="flex min-h-screen">
+
+  <!-- Mobile top bar (visible below lg breakpoint) -->
+  <div class="lg:hidden fixed top-0 inset-x-0 z-40 surface border-b border-base flex items-center justify-between px-4 py-3" style="height:60px">
+    <button onclick="openSidebar()" class="surface-2 border border-base w-10 h-10 rounded-xl flex items-center justify-center text-main shrink-0" aria-label="فتح القائمة">
+      <i class="fa-solid fa-bars text-lg"></i>
+    </button>
+    <div class="flex items-center gap-2 min-w-0">
+      <h1 class="text-sm font-bold text-main truncate">مجمع أبو ناصر</h1>
+    </div>
+    <div class="w-10 h-10 shrink-0"></div>
+  </div>
+
+  <!-- Backdrop for mobile drawer -->
+  <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-black/50 z-40 lg:hidden" onclick="closeSidebar()"></div>
+
+  <aside id="sidebar" class="sidebar w-72 lg:w-64 flex flex-col fixed h-full transition-transform duration-300 z-50 translate-x-full lg:translate-x-0" style="right:0;">
+    <div class="p-6 flex items-center gap-3 border-b" style="border-color:rgba(255,255,255,.08)">
+      <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-lg shadow-indigo-600/30 shrink-0">
+        <i class="fa-solid fa-building-circle-check text-xl"></i>
+      </div>
+      <div class="min-w-0 flex-1">
+        <h1 class="text-lg font-bold text-white tracking-wide truncate">مجمع أبو ناصر</h1>
+        <span class="text-xs text-indigo-300 font-medium">نظام الإدارة الذكي</span>
+      </div>
+      <button onclick="closeSidebar()" class="lg:hidden text-slate-400 hover:text-white p-2 shrink-0" aria-label="إغلاق القائمة">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+
+    <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
+      <button onclick="switchTab('analytics')" id="btn-analytics" class="tab-btn active w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-right">
+        <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+        <span class="font-semibold text-sm">الرئيسية والتحليلات</span>
+      </button>
+      <button onclick="switchTab('properties')" id="btn-properties" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-right">
+        <i class="fa-solid fa-store w-5 text-center"></i>
+        <span class="font-semibold text-sm">الوحدات (شقق ومحلات)</span>
+      </button>
+      <button onclick="switchTab('tenants')" id="btn-tenants" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-right">
+        <i class="fa-solid fa-users w-5 text-center"></i>
+        <span class="font-semibold text-sm">المستأجرين</span>
+      </button>
+      <button onclick="switchTab('contracts')" id="btn-contracts" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-right">
+        <i class="fa-solid fa-file-signature w-5 text-center"></i>
+        <span class="font-semibold text-sm">العقود الرقمية</span>
+      </button>
+      <button onclick="switchTab('payments')" id="btn-payments" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-right">
+        <i class="fa-solid fa-money-bill-wave w-5 text-center"></i>
+        <span class="font-semibold text-sm">جدولة الدفعات</span>
+      </button>
+      <button onclick="switchTab('reminders')" id="btn-reminders" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-right">
+        <i class="fa-brands fa-whatsapp w-5 text-center"></i>
+        <span class="font-semibold text-sm">تذكيرات واتساب</span>
+        <span id="wa-sidebar-badge" class="hidden mr-auto bg-emerald-500 text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold">0</span>
+      </button>
+    </nav>
+
+    <div class="p-4 border-t text-center" style="border-color:rgba(255,255,255,.08)">
+      <span class="text-xs" style="color:#5f5d80">نسخة النظام v5.0 Premium</span>
+    </div>
+  </aside>
+
+  <main class="flex-1 lg:mr-64 p-3 sm:p-5 lg:p-8 min-h-screen transition-all duration-300 w-full max-w-full overflow-x-hidden pt-[76px] lg:pt-8" id="main-content">
+
+    <header class="flex flex-wrap justify-between items-center gap-3 mb-6 lg:mb-8 surface p-4 rounded-2xl shadow-sm border">
+      <div class="min-w-0">
+        <h2 id="page-title" class="text-lg lg:text-2xl font-bold text-main truncate">لوحة التحليلات والإحصائيات</h2>
+        <p id="page-subtitle" class="text-xs lg:text-sm text-soft mt-1">مرحباً بك مجدداً، إليك نظرة عامة على محفظتك العقارية.</p>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- dark mode toggle -->
+        <div class="flex items-center gap-2 surface-2 px-2.5 sm:px-3 py-2 rounded-xl border border-base">
+          <i class="fa-solid fa-sun text-amber-500 text-sm"></i>
+          <div id="theme-toggle" class="toggle-track" onclick="toggleTheme()"><div class="toggle-thumb"></div></div>
+          <i class="fa-solid fa-moon text-indigo-400 text-sm"></i>
+        </div>
+
+        <div class="relative group" id="notification-wrapper">
+          <div class="surface-2 p-3 rounded-xl hover:opacity-80 transition-colors relative cursor-pointer border border-base" onclick="toggleNotificationPanel(event)">
+            <i class="fa-solid fa-bell text-xl text-soft"></i>
+            <span id="alert-badge" class="absolute -top-1 -right-1 bg-rose-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold shadow-sm ring-pulse">0</span>
+          </div>
+
+          <div id="notification-panel" class="hidden fixed lg:absolute left-3 right-3 lg:left-0 lg:right-auto top-[70px] lg:top-auto mt-0 lg:mt-3 w-auto lg:w-80 surface rounded-2xl shadow-xl border border-base py-2 z-50 animate-fade-in max-h-[70vh] lg:max-h-none">
+            <div class="px-4 py-2 border-b border-base flex justify-between items-center">
+              <span class="font-bold text-main text-sm">التنبيهات التلقائية</span>
+              <span class="text-xs bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full font-medium">مباشر</span>
+            </div>
+            <div id="notification-list" class="max-h-64 overflow-y-auto divide-y divide-slate-50"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ANALYTICS -->
+    <section id="tab-analytics" class="tab-content space-y-8 animate-fade-in">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
+        <div class="stat-card surface p-4 sm:p-6 rounded-2xl border shadow-sm flex items-center justify-between group hover:border-indigo-500 transition-all">
+          <div class="min-w-0">
+            <span class="text-xs sm:text-sm font-medium text-soft block">إجمالي الوحدات</span>
+            <h3 id="stat-properties" class="text-xl sm:text-3xl font-black text-main mt-1 sm:mt-2 num">0</h3>
+          </div>
+          <div class="bg-indigo-50 text-indigo-600 p-2.5 sm:p-4 rounded-xl group-hover:bg-indigo-600 group-hover:text-white transition-all shrink-0">
+            <i class="fa-solid fa-building text-lg sm:text-2xl"></i>
+          </div>
+        </div>
+        <div class="stat-card surface p-4 sm:p-6 rounded-2xl border shadow-sm flex items-center justify-between group hover:border-emerald-500 transition-all">
+          <div class="min-w-0">
+            <span class="text-xs sm:text-sm font-medium text-soft block">المستأجرين النشطين</span>
+            <h3 id="stat-tenants" class="text-xl sm:text-3xl font-black text-main mt-1 sm:mt-2 num">0</h3>
+          </div>
+          <div class="bg-emerald-50 text-emerald-600 p-2.5 sm:p-4 rounded-xl group-hover:bg-emerald-600 group-hover:text-white transition-all shrink-0">
+            <i class="fa-solid fa-user-check text-lg sm:text-2xl"></i>
+          </div>
+        </div>
+        <div class="stat-card surface p-4 sm:p-6 rounded-2xl border shadow-sm flex items-center justify-between group hover:border-amber-500 transition-all">
+          <div class="min-w-0">
+            <span class="text-xs sm:text-sm font-medium text-soft block">العقود السارية</span>
+            <h3 id="stat-contracts" class="text-xl sm:text-3xl font-black text-main mt-1 sm:mt-2 num">0</h3>
+          </div>
+          <div class="bg-amber-50 text-amber-600 p-2.5 sm:p-4 rounded-xl group-hover:bg-amber-600 group-hover:text-white transition-all shrink-0">
+            <i class="fa-solid fa-file-contract text-lg sm:text-2xl"></i>
+          </div>
+        </div>
+        <div class="stat-card surface p-4 sm:p-6 rounded-2xl border shadow-sm flex items-center justify-between group hover:border-violet-500 transition-all">
+          <div class="min-w-0">
+            <span class="text-xs sm:text-sm font-medium text-soft block">التحصيل المالي المتوقع</span>
+            <h3 id="stat-revenue" class="text-lg sm:text-2xl font-black text-main mt-1 sm:mt-2 num truncate">0 د.أ</h3>
+          </div>
+          <div class="bg-violet-50 text-violet-600 p-2.5 sm:p-4 rounded-xl group-hover:bg-violet-600 group-hover:text-white transition-all shrink-0">
+            <i class="fa-solid fa-wallet text-lg sm:text-2xl"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Signature element: Property Pulse timeline -->
+      <div class="surface p-6 rounded-2xl border shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <h4 class="text-lg font-bold text-main flex items-center gap-2">
+            <i class="fa-solid fa-heart-pulse text-clay" style="color:var(--clay)"></i> نبض المحفظة العقارية - الأقساط القادمة (14 يوم)
+          </h4>
+          <div class="flex items-center gap-3 text-xs text-soft">
+            <span class="flex items-center gap-1"><span class="pulse-dot" style="background:#c2622d"></span> مستحق</span>
+            <span class="flex items-center gap-1"><span class="pulse-dot" style="background:#be123c"></span> متأخر</span>
+            <span class="flex items-center gap-1"><span class="pulse-dot" style="background:#15803d"></span> مسدد</span>
+          </div>
+        </div>
+        <div id="pulse-strip" class="pulse-strip"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="surface p-6 rounded-2xl border shadow-sm">
+          <h4 class="text-lg font-bold text-main mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-chart-simple text-indigo-600"></i> حالة إشغال الوحدات العقارية
+          </h4>
+          <div class="space-y-4">
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <span class="text-soft">شقق سكنية مشغولة</span>
+                <span id="rate-apartments" class="font-bold text-main num">0%</span>
+              </div>
+              <div class="w-full surface-2 h-2 rounded-full overflow-hidden">
+                <div id="bar-apartments" class="bg-indigo-600 h-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <span class="text-soft">محلات تجارية مشغولة</span>
+                <span id="rate-shops" class="font-bold text-main num">0%</span>
+              </div>
+              <div class="w-full surface-2 h-2 rounded-full overflow-hidden">
+                <div id="bar-shops" class="bg-amber-500 h-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="surface p-6 rounded-2xl border shadow-sm">
+          <h4 class="text-lg font-bold text-main mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-circle-dollar-to-slot text-emerald-600"></i> التزام تحصيل الإيجارات
+          </h4>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl border text-center" style="background:var(--emerald-soft); border-color:#15803d33">
+              <span class="text-xs text-soft block mb-1">دفعات تم تحصيلها</span>
+              <span id="payment-paid-count" class="text-xl font-bold text-emerald-600 num">0 دفعات</span>
+            </div>
+            <div class="p-4 rounded-xl border text-center" style="background:var(--rose-soft); border-color:#be123c33">
+              <span class="text-xs text-soft block mb-1">دفعات مستحقة ومعلقة</span>
+              <span id="payment-pending-count" class="text-xl font-bold text-rose-600 num">0 دفعات</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROPERTIES -->
+    <section id="tab-properties" class="tab-content hidden space-y-6 animate-fade-in">
+      <div class="surface p-6 rounded-2xl border shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h3 class="text-lg font-bold text-main"><i class="fa-solid fa-plus-circle text-indigo-600 ml-1"></i> إضافة وحدة عقارية جديدة</h3>
+          <button onclick="seedInitialData()" class="text-xs font-semibold px-3 py-2 rounded-xl border border-base surface-2 hover:opacity-80 flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-database text-indigo-600"></i> تحميل بيانات الوحدات والمستأجرين الجاهزة</button>
+        </div>
+        <form id="property-form" onsubmit="addProperty(event)" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+          <div>
+            <label class="block text-xs font-semibold text-soft mb-2">رقم / اسم الوحدة</label>
+            <input type="text" id="prop-title" required placeholder="مثال: شقة 101 أو محل أ" class="w-full px-4 py-2.5 rounded-xl border focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-soft mb-2">نوع العقار</label>
+            <select id="prop-type" class="w-full px-4 py-2.5 rounded-xl border focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+              <option value="شقة">شقة سكنية</option>
+              <option value="محل">محل تجاري</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-soft mb-2">قيمة الإيجار لكل دورة سداد (د.أ)</label>
+            <input type="number" id="prop-rent" required placeholder="مثال: 30000" class="w-full px-4 py-2.5 rounded-xl border focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+          </div>
+          <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-6 rounded-xl transition-colors shadow-md shadow-indigo-600/10 text-sm">حفظ الوحدة</button>
+        </form>
+      </div>
+
+      <div class="surface rounded-2xl border shadow-sm overflow-hidden flex flex-col justify-between">
+        <div class="p-4 border-b border-base flex flex-wrap items-center gap-3">
+          <div class="relative flex-1 min-w-[160px] sm:max-w-sm">
+            <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-faint text-sm"></i>
+            <input type="text" id="search-properties" oninput="pages.properties=1; renderProperties();" placeholder="بحث باسم الوحدة..." class="w-full pr-9 pl-4 py-2 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <select id="filter-properties-status" onchange="pages.properties=1; renderProperties();" class="px-3 py-2 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="">كل الحالات</option>
+            <option value="شاغرة">شاغرة</option>
+            <option value="مشغولة">مشغولة</option>
+          </select>
+          <button onclick="exportTableCSV('properties')" class="text-sm font-semibold px-3 py-2 rounded-xl border border-base surface-2 hover:opacity-80 flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-file-csv text-emerald-600"></i> تصدير CSV</button>
+        </div>
+        <div class="overflow-x-auto">
+        <table class="w-full text-right border-collapse min-w-[640px]">
+          <thead>
+            <tr class="border-b text-xs font-bold uppercase tracking-wider">
+              <th class="p-4">اسم الوحدة</th>
+              <th class="p-4">النوع</th>
+              <th class="p-4">الإيجار السنوي</th>
+              <th class="p-4">الحالة الإشغالية</th>
+              <th class="p-4 text-center">إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="properties-table-body" class="divide-y text-sm"></tbody>
+        </table>
+        </div>
+        <div class="p-4 surface-2 border-t border-base flex flex-wrap justify-between items-center gap-2 text-xs" id="pagination-properties"></div>
+      </div>
+    </section>
+
+    <!-- TENANTS -->
+    <section id="tab-tenants" class="tab-content hidden space-y-6 animate-fade-in">
+      <div class="surface p-6 rounded-2xl border shadow-sm">
+        <h3 class="text-lg font-bold text-main mb-4"><i class="fa-solid fa-user-plus text-emerald-600 ml-1"></i> تسجيل مستأجر جديد</h3>
+        <form id="tenant-form" onsubmit="addTenant(event)" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+          <div>
+            <label class="block text-xs font-semibold text-soft mb-2">اسم المستأجر بالكامل</label>
+            <input type="text" id="tenant-name" required placeholder="مثال: محمد عبدالله" class="w-full px-4 py-2.5 rounded-xl border focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-soft mb-2">رقم الجوال (مع رمز الدولة)</label>
+            <input type="tel" id="tenant-phone" required placeholder="مثال: 0791234567" class="w-full px-4 py-2.5 rounded-xl border focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-soft mb-2">البريد الإلكتروني</label>
+            <input type="email" id="tenant-email" required placeholder="name@example.com" class="w-full px-4 py-2.5 rounded-xl border focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+          </div>
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-6 rounded-xl transition-colors shadow-md shadow-emerald-600/10 text-sm">تسجيل المستأجر</button>
+        </form>
+        <p class="text-[11px] text-faint mt-2"><i class="fa-solid fa-circle-info ml-1"></i> يمكنك إدخال الرقم المحلي مباشرة (مثال: 079XXXXXXX) وسيتم تحويله تلقائياً لصيغة دولية عند إرسال تذكيرات واتساب أو SMS.</p>
+      </div>
+
+      <div class="surface rounded-2xl border shadow-sm overflow-hidden flex flex-col justify-between">
+        <div class="p-4 border-b border-base flex flex-wrap items-center gap-3">
+          <div class="relative flex-1 min-w-[160px] sm:max-w-sm">
+            <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-faint text-sm"></i>
+            <input type="text" id="search-tenants" oninput="pages.tenants=1; renderTenants();" placeholder="بحث بالاسم أو الجوال..." class="w-full pr-9 pl-4 py-2 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+          <button onclick="exportTableCSV('tenants')" class="text-sm font-semibold px-3 py-2 rounded-xl border border-base surface-2 hover:opacity-80 flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-file-csv text-emerald-600"></i> تصدير CSV</button>
+        </div>
+        <div class="overflow-x-auto">
+        <table class="w-full text-right border-collapse min-w-[560px]">
+          <thead>
+            <tr class="border-b text-xs font-bold">
+              <th class="p-4">اسم المستأجر</th>
+              <th class="p-4">رقم الجوال</th>
+              <th class="p-4">البريد الإلكتروني</th>
+              <th class="p-4 text-center">إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="tenants-table-body" class="divide-y text-sm"></tbody>
+        </table>
+        </div>
+        <div class="p-4 surface-2 border-t border-base flex flex-wrap justify-between items-center gap-2 text-xs" id="pagination-tenants"></div>
+      </div>
+    </section>
+
+    <!-- CONTRACTS -->
+    <section id="tab-contracts" class="tab-content hidden space-y-6 animate-fade-in">
+      <div class="surface p-6 rounded-2xl border shadow-sm">
+        <h3 class="text-lg font-bold text-main mb-4"><i class="fa-solid fa-file-signature text-amber-600 ml-1"></i> إنشاء عقد إيجار رقمي وتخصيص الدفعات المستقبليّة</h3>
+        <form id="contract-form" onsubmit="createContract(event)" class="space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-soft mb-2">اختر المستأجر</label>
+              <select id="contract-tenant" required class="w-full px-4 py-2.5 rounded-xl border focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-soft mb-2">اختر الوحدة الشاغرة</label>
+              <select id="contract-property" required class="w-full px-4 py-2.5 rounded-xl border focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-soft mb-2">من تاريخ (بداية العقد)</label>
+              <input type="date" id="contract-start" required class="w-full px-4 py-2.5 rounded-xl border focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-soft mb-2">إلى تاريخ (نهاية العقد)</label>
+              <input type="date" id="contract-end" required class="w-full px-4 py-2.5 rounded-xl border focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-soft mb-2">دورية السداد المستقبليّة</label>
+              <select id="contract-period" required class="w-full px-4 py-2.5 rounded-xl border focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-bold" style="background:var(--clay-soft); color:#92400e">
+                <option value="2">كل شهرين (Every 2 Months)</option>
+                <option value="4">كل 4 أشهر (Every 4 Months)</option>
+                <option value="6">كل 6 أشهر (Every 6 Months)</option>
+                <option value="12">كل 12 شهر / سنوي (Every 12 Months)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="surface-2 p-4 rounded-xl border space-y-3">
+            <h4 class="text-xs font-bold text-soft uppercase tracking-wider">الشروط والبنود الرقمية القياسية:</h4>
+            <p class="text-xs text-soft leading-relaxed">
+              يلتزم المستأجر بسداد الأقسام الدورية المحددة في بند (دورية السداد) تلقائياً، وسيتم جدولة هذه المبالغ في النظام كالتزامات مالية مستقلة بناءً على التواريخ المختارة.
+            </p>
+            <label class="flex items-center gap-2 cursor-pointer pt-2">
+              <input type="checkbox" id="contract-agree" required class="w-4 h-4 text-amber-600 border-slate-300 rounded focus:ring-amber-500">
+              <span class="text-xs font-semibold text-soft">أوافق وأؤكد على صحة الشروط والبنود الإيجارية المذكورة.</span>
+            </label>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-white font-semibold py-2.5 px-8 rounded-xl transition-colors shadow-md shadow-amber-500/10 text-sm">توثيق وإصدار العقد الرقمي</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="surface rounded-2xl border shadow-sm overflow-hidden flex flex-col justify-between">
+        <div class="p-4 border-b border-base flex flex-wrap items-center gap-3">
+          <div class="relative flex-1 min-w-[160px] sm:max-w-sm">
+            <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-faint text-sm"></i>
+            <input type="text" id="search-contracts" oninput="pages.contracts=1; renderContracts();" placeholder="بحث باسم المستأجر أو الوحدة..." class="w-full pr-9 pl-4 py-2 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+          </div>
+          <button onclick="exportTableCSV('contracts')" class="text-sm font-semibold px-3 py-2 rounded-xl border border-base surface-2 hover:opacity-80 flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-file-csv text-emerald-600"></i> تصدير CSV</button>
+        </div>
+        <div class="overflow-x-auto">
+        <table class="w-full text-right border-collapse min-w-[760px]">
+          <thead>
+            <tr class="border-b text-xs font-bold">
+              <th class="p-4">المستأجر</th>
+              <th class="p-4">الوحدة</th>
+              <th class="p-4">بداية العقد</th>
+              <th class="p-4">نهاية العقد</th>
+              <th class="p-4">خطة الدفع المستهدفة</th>
+              <th class="p-4 text-center">الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="contracts-table-body" class="divide-y text-sm"></tbody>
+        </table>
+        </div>
+        <div class="p-4 surface-2 border-t border-base flex flex-wrap justify-between items-center gap-2 text-xs" id="pagination-contracts"></div>
+      </div>
+    </section>
+
+    <!-- PAYMENTS -->
+    <section id="tab-payments" class="tab-content hidden space-y-6 animate-fade-in">
+      <div class="surface p-6 rounded-2xl border shadow-sm flex justify-between items-center flex-wrap gap-3">
+        <div>
+          <h3 class="text-lg font-bold text-main">جدولة الدفعات والتحصيل المالي المباشر</h3>
+          <p class="text-xs text-soft mt-1">تظهر هنا الأقساط والدفعات المالية مجدولة تلقائياً بناءً على الدورية المخصصة لكل عقد.</p>
+        </div>
+      </div>
+
+      <div class="surface rounded-2xl border shadow-sm overflow-hidden flex flex-col justify-between">
+        <div class="p-4 border-b border-base flex items-center gap-3 flex-wrap">
+          <div class="relative flex-1 min-w-[160px] sm:max-w-sm">
+            <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-faint text-sm"></i>
+            <input type="text" id="search-payments" oninput="pages.payments=1; renderPayments();" placeholder="بحث باسم المستأجر أو الوحدة..." class="w-full pr-9 pl-4 py-2 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <select id="filter-payments-status" onchange="pages.payments=1; renderPayments();" class="px-3 py-2 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="">كل الحالات</option>
+            <option value="معلقة">معلقة</option>
+            <option value="تم السداد">تم السداد</option>
+          </select>
+          <button onclick="exportTableCSV('payments')" class="text-sm font-semibold px-3 py-2 rounded-xl border border-base surface-2 hover:opacity-80 flex items-center gap-2 whitespace-nowrap"><i class="fa-solid fa-file-csv text-emerald-600"></i> تصدير CSV</button>
+        </div>
+        <div class="overflow-x-auto">
+        <table class="w-full text-right border-collapse min-w-[760px]">
+          <thead>
+            <tr class="border-b text-xs font-bold">
+              <th class="p-4">المستأجر</th>
+              <th class="p-4">الوحدة</th>
+              <th class="p-4">مبلغ القسط المستحق</th>
+              <th class="p-4">تاريخ استحقاق القسط</th>
+              <th class="p-4">حالة السداد</th>
+              <th class="p-4 text-center">تحديث الحالة</th>
+            </tr>
+          </thead>
+          <tbody id="payments-table-body" class="divide-y text-sm"></tbody>
+        </table>
+        </div>
+        <div class="p-4 surface-2 border-t border-base flex flex-wrap justify-between items-center gap-2 text-xs" id="pagination-payments"></div>
+      </div>
+    </section>
+
+    <!-- WHATSAPP REMINDERS -->
+    <section id="tab-reminders" class="tab-content hidden space-y-6 animate-fade-in">
+      <div class="surface p-6 rounded-2xl border shadow-sm">
+        <div class="flex items-start gap-3">
+          <div class="bg-emerald-50 text-emerald-600 p-3 rounded-xl"><i class="fa-brands fa-whatsapp text-2xl"></i></div>
+          <div>
+            <h3 class="text-lg font-bold text-main">تذكيرات السداد عبر واتساب، رسالة نصية، أو مكالمة</h3>
+            <p class="text-xs text-soft mt-1 leading-relaxed max-w-2xl">
+              يرصد النظام تلقائياً الأقساط التي يحين أجلها <b>غداً</b> أو المتأخرة عن السداد، ويجهّز رسالة تذكير جاهزة لكل مستأجر.
+              زر "واتساب" يفتح محادثة واتساب مع الرسالة معبأة مسبقاً، وزر "SMS" يفتح تطبيق الرسائل النصية بنفس الطريقة، وزر <i class="fa-solid fa-phone"></i> يفتح تطبيق الاتصال مع رقم المستأجر جاهزاً.
+              الكل مجاني تماماً ولا يحتاج أي ربط أو اشتراك — فقط اضغط ثم أرسل أو اتصل بنفسك. ملاحظة: زر الاتصال يعمل فقط عند فتح اللوحة من الموبايل.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="surface p-5 rounded-2xl border shadow-sm">
+          <h4 class="text-sm font-bold text-main mb-4 flex items-center gap-2"><i class="fa-solid fa-clock text-amber-500"></i> مستحقة غداً (تذكير مسبق)</h4>
+          <div id="reminders-due-tomorrow" class="space-y-3"></div>
+        </div>
+        <div class="surface p-5 rounded-2xl border shadow-sm">
+          <h4 class="text-sm font-bold text-main mb-4 flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation text-rose-500"></i> متأخرة عن السداد</h4>
+          <div id="reminders-overdue" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- TENANT PROFILE MODAL -->
+<div id="tenant-modal" class="hidden fixed inset-0 z-50 modal-backdrop items-center justify-center p-2 sm:p-4" onclick="if(event.target===this) closeTenantModal()">
+  <div class="surface rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] sm:max-h-[85vh] overflow-y-auto">
+    <div class="p-4 sm:p-6" id="tenant-modal-body"></div>
+  </div>
+</div>
+
+<!-- EDIT RECORD MODAL (generic: properties, tenants, contracts, payments) -->
+<div id="edit-modal" class="hidden fixed inset-0 z-50 modal-backdrop items-center justify-center p-2 sm:p-4" onclick="if(event.target===this) closeEditModal()">
+  <div class="surface rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+    <div class="p-4 sm:p-6" id="edit-modal-body"></div>
+  </div>
+</div>
+
+<!-- PRINT AREA (hidden, used for statement export) -->
+<div id="print-area" class="hidden"></div>
+
+
+<script>
+  // ---------- DB MANAGEMENT ----------
+  let db = {
+    properties: JSON.parse(localStorage.getItem('db_properties')) || [],
+    tenants: JSON.parse(localStorage.getItem('db_tenants')) || [],
+    contracts: JSON.parse(localStorage.getItem('db_contracts')) || [],
+    payments: JSON.parse(localStorage.getItem('db_payments')) || []
+  };
+
+  let dismissedNotifications = JSON.parse(sessionStorage.getItem('dismissed_notifs')) || [];
+  let pages = { properties: 1, tenants: 1, contracts: 1, payments: 1 };
+  const rowsLimit = 5;
+
+  function saveDB() {
+    localStorage.setItem('db_properties', JSON.stringify(db.properties));
+    localStorage.setItem('db_tenants', JSON.stringify(db.tenants));
+    localStorage.setItem('db_contracts', JSON.stringify(db.contracts));
+    localStorage.setItem('db_payments', JSON.stringify(db.payments));
+    renderAll();
+  }
+
+  // ---------- THEME ----------
+  function applyTheme(theme) {
+    document.body.setAttribute('data-theme', theme);
+    document.getElementById('theme-toggle').classList.toggle('on', theme === 'dark');
+    localStorage.setItem('ui_theme', theme);
+  }
+  function toggleTheme() {
+    const current = document.body.getAttribute('data-theme');
+    applyTheme(current === 'dark' ? 'light' : 'dark');
+  }
+
+  // ---------- NAV / PANELS ----------
+  document.addEventListener('click', function(event) {
+    const wrapper = document.getElementById('notification-wrapper');
+    const panel = document.getElementById('notification-panel');
+    if (wrapper && !wrapper.contains(event.target)) panel.classList.add('hidden');
+  });
+
+  function openSidebar() {
+    document.getElementById('sidebar').classList.remove('translate-x-full');
+    document.getElementById('sidebar-backdrop').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.add('translate-x-full');
+    document.getElementById('sidebar-backdrop').classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+
+  function switchTab(tabId) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+    document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById(`btn-${tabId}`).classList.add('active');
+
+    const titles = {
+      'analytics': ['لوحة التحليلات والإحصائيات العقارية العامة', 'مرحباً بك مجدداً، إليك نظرة عامة على محفظتك العقارية.'],
+      'properties': ['إدارة الوحدات العقارية (الشقق والمحلات التجارية)', 'أضف، عدّل، وتابع حالة إشغال كل وحدة بسهولة.'],
+      'tenants': ['ملفات وبيانات المستأجرين المسجلين في النظام', 'اضغط على أي مستأجر لعرض ملفه الكامل وسجل دفعاته.'],
+      'contracts': ['إصدار وتوثيق عقود الإيجار الرقمية المعتمدة', 'كل عقد يولّد جدول أقساط مستقبلي تلقائياً.'],
+      'payments': ['جدول الاستحقاقات والدفعات المالية والمتابعة', 'تابع كل قسط، وحدّث حالته فور التحصيل.'],
+      'reminders': ['تذكيرات السداد عبر واتساب', 'لا تفوّت أي تحصيل — ذكّر مستأجريك بنقرة واحدة.']
+    };
+    document.getElementById('page-title').innerText = titles[tabId][0];
+    document.getElementById('page-subtitle').innerText = titles[tabId][1];
+    document.getElementById('notification-panel').classList.add('hidden');
+    closeSidebar(); // auto-close the drawer on mobile after picking a section; harmless no-op on desktop since the sidebar isn't translated there
+  }
+
+  function toggleNotificationPanel(event) {
+    event.stopPropagation();
+    document.getElementById('notification-panel').classList.toggle('hidden');
+  }
+
+  function setupPagination(wrapperId, totalRows, currentKey) {
+    const wrapper = document.getElementById(wrapperId);
+    const currentPage = pages[currentKey];
+    const totalPages = Math.ceil(totalRows / rowsLimit) || 1;
+
+    let html = `<span class="text-soft font-medium">عرض صفحة ${currentPage} من أصل ${totalPages} (${totalRows} سجل)</span>`;
+    html += `<div class="flex gap-2">`;
+    html += `<button onclick="changePage('${currentKey}', ${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} class="px-3 py-1 surface border border-base rounded-lg hover:opacity-80 font-bold transition disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed">السابق</button>`;
+    html += `<button onclick="changePage('${currentKey}', ${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} class="px-3 py-1 surface border border-base rounded-lg hover:opacity-80 font-bold transition disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed">التالي</button>`;
+    html += `</div>`;
+    wrapper.innerHTML = html;
+  }
+
+  function changePage(key, newPage) {
+    pages[key] = newPage;
+    if (key === 'properties') renderProperties();
+    if (key === 'tenants') renderTenants();
+    if (key === 'contracts') renderContracts();
+    if (key === 'payments') renderPayments();
+  }
+
+  // ---------- CRUD: PROPERTIES ----------
+  function addProperty(e) {
+    e.preventDefault();
+    db.properties.push({
+      id: 'PROP-' + Date.now(),
+      title: document.getElementById('prop-title').value,
+      type: document.getElementById('prop-type').value,
+      rent: parseFloat(document.getElementById('prop-rent').value),
+      status: 'شاغرة'
+    });
+    saveDB();
+    document.getElementById('property-form').reset();
+  }
+
+  // ---------- SEED INITIAL DATA (one-time helper, not auto-run) ----------
+  function seedInitialData() {
+    if (db.properties.length > 0 || db.tenants.length > 0) {
+      if (!confirm('يوجد بيانات محفوظة بالفعل في النظام. هل تريد إضافة البيانات الأولية فوق البيانات الحالية؟ (لن يتم حذف أي شيء، فقط إضافة)')) return;
+    } else {
+      if (!confirm('سيتم إضافة 10 وحدات عقارية ومستأجرين جاهزين للنظام. هل تريد الاستمرار؟')) return;
+    }
+
+    const seedProperties = [
+      { title: 'شقة 1', type: 'شقة', rent: 450 },
+      { title: 'شقة 2', type: 'شقة', rent: 450 },
+      { title: 'شقة 3', type: 'شقة', rent: 500 },
+      { title: 'شقة 4', type: 'شقة', rent: 480 },
+      { title: 'شقة 5', type: 'شقة', rent: 500 },
+      { title: 'شقة 6', type: 'شقة', rent: 480 },
+      { title: 'شقة 7', type: 'شقة', rent: 500 },
+      { title: 'شقة 8', type: 'شقة', rent: 480 },
+      { title: 'محل مياه اشتي', type: 'محل', rent: 2000 },
+      { title: 'شقة نزال', type: 'شقة', rent: 220 }
+    ];
+
+    seedProperties.forEach((p, i) => {
+      db.properties.push({
+        id: 'PROP-' + Date.now() + '-' + i,
+        title: p.title,
+        type: p.type,
+        rent: p.rent,
+        status: 'شاغرة'
+      });
+    });
+
+    const seedTenants = ['مياه اشتي', 'نزال'];
+    seedTenants.forEach((name, i) => {
+      // placeholder phone/email since only names were provided — edit later via the edit button
+      db.tenants.push({
+        id: 'TEN-' + Date.now() + '-' + i,
+        name: name,
+        phone: '',
+        email: ''
+      });
+    });
+
+    saveDB();
+    alert('تمت إضافة 10 وحدات عقارية و2 مستأجرين بنجاح. يمكنك تعديل بيانات المستأجرين (الجوال والبريد) من زر التعديل، وإصدار عقود لربط كل مستأجر بوحدته من تبويب العقود الرقمية.');
+  }
+
+  function deleteProperty(id) {
+    if (confirm('هل أنت متأكد من حذف هذه الوحدة العقارية نهائياً؟')) {
+      db.properties = db.properties.filter(p => p.id !== id);
+      saveDB();
+    }
+  }
+
+  // ---------- CRUD: TENANTS ----------
+  function addTenant(e) {
+    e.preventDefault();
+    db.tenants.push({
+      id: 'TEN-' + Date.now(),
+      name: document.getElementById('tenant-name').value,
+      phone: document.getElementById('tenant-phone').value,
+      email: document.getElementById('tenant-email').value
+    });
+    saveDB();
+    document.getElementById('tenant-form').reset();
+  }
+
+  function deleteTenant(id) {
+    if (confirm('هل أنت متأكد من حذف هذا المستأجر نهائياً؟')) {
+      db.tenants = db.tenants.filter(t => t.id !== id);
+      saveDB();
+    }
+  }
+
+  // ---------- CRUD: CONTRACTS ----------
+  function createContract(e) {
+    e.preventDefault();
+    const tenantId = document.getElementById('contract-tenant').value;
+    const propertyId = document.getElementById('contract-property').value;
+    const start = document.getElementById('contract-start').value;
+    const end = document.getElementById('contract-end').value;
+    const periodMonths = parseInt(document.getElementById('contract-period').value);
+
+    if (!tenantId || !propertyId) return alert('عذراً، يجب اختيار مستأجر ووحدة شاغرة للتوثيق.');
+
+    const contractId = 'CON-' + Date.now();
+    db.contracts.push({ id: contractId, tenantId, propertyId, start, end, status: 'نشط', periodMonths });
+
+    const propIndex = db.properties.findIndex(p => p.id === propertyId);
+    if (propIndex !== -1) db.properties[propIndex].status = 'مشغولة';
+
+    const targetProp = db.properties[propIndex];
+    const periodAmount = targetProp.rent; // the rent value entered IS the amount due per period, no division
+
+    const startDate = new Date(start + 'T00:00:00Z');
+    const endDate = new Date(end + 'T00:00:00Z');
+
+    if (endDate <= startDate) {
+      alert('تاريخ نهاية العقد يجب أن يكون بعد تاريخ البداية. تم إلغاء إصدار العقد.');
+      db.contracts.pop();
+      if (propIndex !== -1) db.properties[propIndex].status = 'شاغرة';
+      return;
+    }
+
+    // Only one payment row exists per contract at any time (the current outstanding period).
+    // When it's marked paid, advancePaymentCycle() generates the next one rolling forward by
+    // periodMonths, until the contract's end date is reached.
+    const firstDueDate = addMonthsSafe(start, periodMonths);
+    const cappedDueDate = firstDueDate > endDate ? endDate : firstDueDate;
+
+    db.payments.push({
+      id: 'PAY-' + Date.now(),
+      contractId: contractId,
+      tenantId: tenantId,
+      propertyId: propertyId,
+      amount: periodAmount,
+      dueDate: cappedDueDate.toISOString().split('T')[0],
+      status: 'معلقة'
+    });
+
+    saveDB();
+    document.getElementById('contract-form').reset();
+    alert(`تم توثيق العقد بنجاح! القسط الحالي مستحق بتاريخ ${cappedDueDate.toISOString().split('T')[0]}، وسيتجدد تلقائياً كل ${periodMonths} أشهر بعد كل تسديد.`);
+  }
+
+  // Called when a payment is marked "تم السداد". Generates the next payment in the cycle
+  // (same amount, due date = previous due date + periodMonths), unless the contract has
+  // already reached or passed its end date — in which case no further payment is created.
+  function advancePaymentCycle(paidPayment) {
+    const contract = db.contracts.find(c => c.id === paidPayment.contractId);
+    if (!contract) return; // contract may have been cancelled/removed; nothing to advance
+
+    const endDate = new Date(contract.end + 'T00:00:00Z');
+    const previousDueDate = new Date(paidPayment.dueDate + 'T00:00:00Z');
+
+    if (previousDueDate >= endDate) return; // contract cycle already complete, no next payment
+
+    const nextDueDateRaw = addMonthsSafe(paidPayment.dueDate, contract.periodMonths);
+    const nextDueDate = nextDueDateRaw > endDate ? endDate : nextDueDateRaw;
+
+    // avoid creating a duplicate if one already exists for this contract at this exact due date
+    const alreadyExists = db.payments.some(p => p.contractId === contract.id && p.dueDate === nextDueDate.toISOString().split('T')[0] && p.id !== paidPayment.id);
+    if (alreadyExists) return;
+
+    db.payments.push({
+      id: 'PAY-' + Date.now(),
+      contractId: contract.id,
+      tenantId: contract.tenantId,
+      propertyId: contract.propertyId,
+      amount: paidPayment.amount,
+      dueDate: nextDueDate.toISOString().split('T')[0],
+      status: 'معلقة'
+    });
+  }
+
+  function cancelContract(id, propertyId) {
+    if (confirm('هل تريد إنهاء العقد والإستحقاقات المالية المعلقة المرتبطة به فوراً؟')) {
+      db.contracts = db.contracts.filter(c => c.id !== id);
+      const propIndex = db.properties.findIndex(p => p.id === propertyId);
+      if (propIndex !== -1) db.properties[propIndex].status = 'شاغرة';
+      db.payments = db.payments.filter(p => !(p.contractId === id && p.status === 'معلقة'));
+      saveDB();
+    }
+  }
+
+  // ---------- CRUD: PAYMENTS ----------
+  function togglePaymentStatus(id) {
+    const payIndex = db.payments.findIndex(p => p.id === id);
+    if (payIndex !== -1) {
+      const wasPending = db.payments[payIndex].status === 'معلقة';
+      db.payments[payIndex].status = wasPending ? 'تم السداد' : 'معلقة';
+      if (wasPending) {
+        // just got marked as paid -> generate the next cycle's payment automatically
+        advancePaymentCycle(db.payments[payIndex]);
+      }
+      saveDB();
+    }
+  }
+
+  // ---------- DISMISS NOTIFICATIONS ----------
+  function dismissNotification(id, event) {
+    if (event) event.stopPropagation();
+    dismissedNotifications.push(id);
+    sessionStorage.setItem('dismissed_notifs', JSON.stringify(dismissedNotifications));
+    runNotificationEngine();
+  }
+
+  // ---------- HELPERS ----------
+  function fmtMoney(n) { return (n || 0).toLocaleString('ar-JO', { minimumFractionDigits: 0, maximumFractionDigits: 3 }) + ' د.أ'; }
+  function daysBetween(a, b) { return Math.ceil((a - b) / (1000 * 60 * 60 * 24)); }
+  function cleanPhone(phone) {
+    let digits = (phone || '').replace(/[^\d]/g, '');
+    // If entered as a local Jordanian number (e.g. 0791234567), convert to international format (9627...)
+    if (digits.startsWith('0') && digits.length === 10) {
+      digits = '962' + digits.slice(1);
+    }
+    return digits;
+  }
+
+  // Adds a number of months to a YYYY-MM-DD date string, correctly handling month-end overflow.
+  // Plain JS `Date.setMonth()` rolls over invalid dates (e.g. Jan 31 + 1 month tries to become
+  // "Feb 31", which JS silently converts to Mar 3). That rollover compounds across every future
+  // installment and produces wrong due dates in the payments schedule and WhatsApp/SMS reminders.
+  // This function instead clamps the day to the last valid day of the target month (e.g. Jan 31
+  // + 1 month -> Feb 28/29), which matches how rent due dates should actually behave.
+  function addMonthsSafe(dateStr, monthsToAdd) {
+    const d = new Date(dateStr + 'T00:00:00Z');
+    const targetMonthIndex = d.getUTCMonth() + monthsToAdd;
+    const targetYear = d.getUTCFullYear() + Math.floor(targetMonthIndex / 12);
+    const normalizedMonth = ((targetMonthIndex % 12) + 12) % 12;
+    const originalDay = d.getUTCDate();
+    const lastDayOfTargetMonth = new Date(Date.UTC(targetYear, normalizedMonth + 1, 0)).getUTCDate();
+    const safeDay = Math.min(originalDay, lastDayOfTargetMonth);
+    return new Date(Date.UTC(targetYear, normalizedMonth, safeDay));
+  }
+
+  // ---------- WHATSAPP MESSAGING ----------
+  function buildWaLink(phone, message) {
+    const cleaned = cleanPhone(phone);
+    return `https://wa.me/${cleaned}?text=${encodeURIComponent(message)}`;
+  }
+
+  function buildSmsLink(phone, message) {
+    const cleaned = cleanPhone(phone);
+    // sms: URI scheme — opens the phone's own Messages app with the number and text pre-filled.
+    // Body separator differs slightly by OS; '?' works on iOS, '&' is safer on some Android versions,
+    // but '?body=' is the most broadly supported single form.
+    return `sms:${cleaned}?body=${encodeURIComponent(message)}`;
+  }
+
+  function buildTelLink(phone) {
+    // tel: URI scheme — opens the phone's own dialer with the number pre-filled.
+    // Only works when opened from a mobile browser (a desktop has no phone line to call from).
+    return `tel:+${cleanPhone(phone)}`;
+  }
+
+  function sendDueTomorrowWa(paymentId) {
+    const p = db.payments.find(x => x.id === paymentId);
+    if (!p) return;
+    const tenant = db.tenants.find(t => t.id === p.tenantId);
+    const property = db.properties.find(pr => pr.id === p.propertyId);
+    if (!tenant) return alert('بيانات المستأجر غير متوفرة.');
+    const msg = `مرحباً ${tenant.name} 👋\nتذكير ودي بأن قسط الإيجار الخاص بوحدة (${property ? property.title : ''}) بقيمة ${fmtMoney(p.amount)} يحين أجل استحقاقه غداً بتاريخ ${p.dueDate}.\nيرجى ترتيب السداد في الوقت المحدد. شكراً لتعاونكم 🙏\n- إدارة مجمع أبو ناصر`;
+    window.open(buildWaLink(tenant.phone, msg), '_blank');
+  }
+
+  function sendOverdueWa(paymentId) {
+    const p = db.payments.find(x => x.id === paymentId);
+    if (!p) return;
+    const tenant = db.tenants.find(t => t.id === p.tenantId);
+    const property = db.properties.find(pr => pr.id === p.propertyId);
+    if (!tenant) return alert('بيانات المستأجر غير متوفرة.');
+    const overdueDays = daysBetween(new Date(), new Date(p.dueDate)) * -1;
+    const msg = `مرحباً ${tenant.name} 👋\nنود تنبيهكم بأن قسط الإيجار الخاص بوحدة (${property ? property.title : ''}) بقيمة ${fmtMoney(p.amount)} والمستحق بتاريخ ${p.dueDate} متأخر عن السداد منذ ${overdueDays} يوم.\nيرجى التكرم بسداد المبلغ في أقرب وقت ممكن لتجنب أي إجراءات لاحقة. شكراً لتفهمكم 🙏\n- إدارة مجمع أبو ناصر`;
+    window.open(buildWaLink(tenant.phone, msg), '_blank');
+  }
+
+  function sendDueTomorrowSms(paymentId) {
+    const p = db.payments.find(x => x.id === paymentId);
+    if (!p) return;
+    const tenant = db.tenants.find(t => t.id === p.tenantId);
+    const property = db.properties.find(pr => pr.id === p.propertyId);
+    if (!tenant) return alert('بيانات المستأجر غير متوفرة.');
+    const msg = `مرحباً ${tenant.name}، تذكير بأن قسط إيجار (${property ? property.title : ''}) بقيمة ${fmtMoney(p.amount)} يحين أجله غداً ${p.dueDate}. - مجمع أبو ناصر`;
+    window.location.href = buildSmsLink(tenant.phone, msg);
+  }
+
+  function sendOverdueSms(paymentId) {
+    const p = db.payments.find(x => x.id === paymentId);
+    if (!p) return;
+    const tenant = db.tenants.find(t => t.id === p.tenantId);
+    const property = db.properties.find(pr => pr.id === p.propertyId);
+    if (!tenant) return alert('بيانات المستأجر غير متوفرة.');
+    const overdueDays = daysBetween(new Date(), new Date(p.dueDate)) * -1;
+    const msg = `مرحباً ${tenant.name}، قسط إيجار (${property ? property.title : ''}) بقيمة ${fmtMoney(p.amount)} متأخر ${overdueDays} يوم. يرجى السداد في أقرب وقت. - مجمع أبو ناصر`;
+    window.location.href = buildSmsLink(tenant.phone, msg);
+  }
+
+  function renderReminders() {
+    const today = new Date(); today.setHours(0,0,0,0);
+    const tomorrow = new Date(today); tomorrow.setDate(tomorrow.getDate() + 1);
+
+    const dueTomorrowList = db.payments.filter(p => {
+      if (p.status !== 'معلقة') return false;
+      const d = new Date(p.dueDate); d.setHours(0,0,0,0);
+      return d.getTime() === tomorrow.getTime();
+    });
+
+    const overdueList = db.payments.filter(p => {
+      if (p.status !== 'معلقة') return false;
+      const d = new Date(p.dueDate); d.setHours(0,0,0,0);
+      return d.getTime() < today.getTime();
+    });
+
+    const dueWrap = document.getElementById('reminders-due-tomorrow');
+    const overdueWrap = document.getElementById('reminders-overdue');
+    dueWrap.innerHTML = '';
+    overdueWrap.innerHTML = '';
+
+    if (dueTomorrowList.length === 0) {
+      dueWrap.innerHTML = `<div class="text-center text-faint py-8 text-xs"><i class="fa-solid fa-mug-hot text-2xl mb-2 block"></i>لا توجد أقساط مستحقة غداً.</div>`;
+    } else {
+      dueTomorrowList.forEach(p => {
+        const tenant = db.tenants.find(t => t.id === p.tenantId) || { name: 'غير معروف', phone: '' };
+        const property = db.properties.find(pr => pr.id === p.propertyId) || { title: 'غير معروف' };
+        dueWrap.innerHTML += `
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3 rounded-xl border" style="background:var(--clay-soft); border-color:#c2622d33">
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-main truncate">${tenant.name}</p>
+              <p class="text-xs text-soft">${property.title} · ${fmtMoney(p.amount)} · يحين غداً (${p.dueDate})</p>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <a href="${buildTelLink(tenant.phone)}" class="text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center justify-center gap-2 flex-1 sm:flex-initial" style="background:var(--indigo)"><i class="fa-solid fa-phone"></i></a>
+              <button onclick="sendDueTomorrowWa('${p.id}')" class="btn-wa text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center justify-center gap-2 flex-1 sm:flex-initial whitespace-nowrap"><i class="fa-brands fa-whatsapp"></i> واتساب</button>
+              <button onclick="sendDueTomorrowSms('${p.id}')" class="text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center justify-center gap-2 flex-1 sm:flex-initial whitespace-nowrap" style="background:#475569"><i class="fa-solid fa-comment-sms"></i> SMS</button>
+            </div>
+          </div>`;
+      });
+    }
+
+    if (overdueList.length === 0) {
+      overdueWrap.innerHTML = `<div class="text-center text-faint py-8 text-xs"><i class="fa-solid fa-circle-check text-2xl mb-2 block"></i>لا توجد دفعات متأخرة. أداء ممتاز!</div>`;
+    } else {
+      overdueList.forEach(p => {
+        const tenant = db.tenants.find(t => t.id === p.tenantId) || { name: 'غير معروف', phone: '' };
+        const property = db.properties.find(pr => pr.id === p.propertyId) || { title: 'غير معروف' };
+        const overdueDays = daysBetween(new Date(), new Date(p.dueDate)) * -1;
+        overdueWrap.innerHTML += `
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3 rounded-xl border" style="background:var(--rose-soft); border-color:#be123c33">
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-main truncate">${tenant.name}</p>
+              <p class="text-xs text-soft">${property.title} · ${fmtMoney(p.amount)} · متأخر ${overdueDays} يوم</p>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <a href="${buildTelLink(tenant.phone)}" class="text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center justify-center gap-2 flex-1 sm:flex-initial" style="background:var(--indigo)"><i class="fa-solid fa-phone"></i></a>
+              <button onclick="sendOverdueWa('${p.id}')" class="btn-wa text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center justify-center gap-2 flex-1 sm:flex-initial whitespace-nowrap"><i class="fa-brands fa-whatsapp"></i> واتساب</button>
+              <button onclick="sendOverdueSms('${p.id}')" class="text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center justify-center gap-2 flex-1 sm:flex-initial whitespace-nowrap" style="background:#475569"><i class="fa-solid fa-comment-sms"></i> SMS</button>
+            </div>
+          </div>`;
+      });
+    }
+
+    const totalWa = dueTomorrowList.length + overdueList.length;
+    const badge = document.getElementById('wa-sidebar-badge');
+    if (totalWa > 0) { badge.classList.remove('hidden'); badge.innerText = totalWa; }
+    else { badge.classList.add('hidden'); }
+  }
+
+  // ---------- PULSE STRIP ----------
+  function renderPulseStrip() {
+    const wrap = document.getElementById('pulse-strip');
+    wrap.innerHTML = '';
+    const today = new Date(); today.setHours(0,0,0,0);
+    const dayNames = ['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+
+    for (let i = -3; i < 11; i++) {
+      const day = new Date(today); day.setDate(day.getDate() + i);
+      const dayKey = day.toISOString().split('T')[0];
+      const dayPayments = db.payments.filter(p => p.dueDate === dayKey);
+
+      const overdue = dayPayments.filter(p => p.status === 'معلقة' && day < today);
+      const dueToday = dayPayments.filter(p => p.status === 'معلقة' && day.getTime() === today.getTime());
+      const duePending = dayPayments.filter(p => p.status === 'معلقة' && day > today);
+      const paid = dayPayments.filter(p => p.status === 'تم السداد');
+
+      let cls = 'pulse-day';
+      if (overdue.length || dueToday.length) cls += ' has-overdue';
+      else if (duePending.length) cls += ' has-due';
+
+      const isToday = day.getTime() === today.getTime();
+      let dots = '';
+      dayPayments.slice(0,4).forEach(p => {
+        let color = '#15803d';
+        if (p.status === 'معلقة') {
+          color = day < today || isToday ? '#be123c' : '#c2622d';
+        }
+        dots += `<span class="pulse-dot" style="background:${color}"></span>`;
+      });
+
+      wrap.innerHTML += `
+        <div class="${cls}" onclick="switchTab('payments')" title="${dayKey}">
+          <div class="text-[10px] font-bold ${isToday ? 'text-indigo-600' : 'text-faint'}">${isToday ? 'اليوم' : dayNames[day.getDay()]}</div>
+          <div class="text-sm font-black text-main num mt-0.5">${day.getDate()}</div>
+          <div class="mt-1 h-2 flex items-center justify-center">${dots}</div>
+        </div>`;
+    }
+  }
+
+  // ---------- TENANT PROFILE MODAL ----------
+  function openTenantModal(tenantId) {
+    const tenant = db.tenants.find(t => t.id === tenantId);
+    if (!tenant) return;
+    const contracts = db.contracts.filter(c => c.tenantId === tenantId);
+    const payments = db.payments.filter(p => p.tenantId === tenantId).sort((a,b) => new Date(a.dueDate) - new Date(b.dueDate));
+    const totalPaid = payments.filter(p => p.status === 'تم السداد').reduce((s,p) => s + p.amount, 0);
+    const totalPending = payments.filter(p => p.status === 'معلقة').reduce((s,p) => s + p.amount, 0);
+
+    let contractsHtml = contracts.map(c => {
+      const property = db.properties.find(pr => pr.id === c.propertyId) || { title: 'تم إزالتها' };
+      return `<div class="flex items-center justify-between text-xs surface-2 p-3 rounded-xl border border-base">
+        <span class="font-bold text-main">${property.title}</span>
+        <span class="text-soft">${c.start} → ${c.end}</span>
+        <span class="chip" style="background:var(--indigo-soft); color:var(--indigo); border-color:transparent">كل ${c.periodMonths} أشهر</span>
+      </div>`;
+    }).join('') || `<p class="text-xs text-faint">لا توجد عقود مرتبطة بهذا المستأجر.</p>`;
+
+    let paymentsHtml = payments.map(p => {
+      const isPaid = p.status === 'تم السداد';
+      return `<tr class="border-b border-base text-xs">
+        <td class="p-2.5 text-soft">${p.dueDate}</td>
+        <td class="p-2.5 font-bold text-main num">${fmtMoney(p.amount)}</td>
+        <td class="p-2.5"><span class="chip" style="background:${isPaid ? 'var(--emerald-soft)' : 'var(--rose-soft)'}; color:${isPaid ? 'var(--emerald)' : 'var(--rose)'}; border-color:transparent">${p.status}</span></td>
+      </tr>`;
+    }).join('') || `<tr><td colspan="3" class="p-3 text-center text-xs text-faint">لا توجد دفعات مسجلة.</td></tr>`;
+
+    document.getElementById('tenant-modal-body').innerHTML = `
+      <div class="flex justify-between items-start mb-6">
+        <div class="flex items-center gap-3">
+          <div class="bg-indigo-600 text-white w-12 h-12 rounded-full flex items-center justify-center font-black text-lg">${tenant.name.charAt(0)}</div>
+          <div>
+            <h3 class="text-lg font-bold text-main">${tenant.name}</h3>
+            <p class="text-xs text-soft">${tenant.phone} · ${tenant.email}</p>
+          </div>
+        </div>
+        <button onclick="closeTenantModal()" class="text-faint hover:text-rose-600 text-xl px-2"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 mb-6">
+        <div class="p-4 rounded-xl border text-center" style="background:var(--emerald-soft); border-color:#15803d33">
+          <span class="text-xs text-soft block mb-1">إجمالي المسدد</span>
+          <span class="text-lg font-bold text-emerald-600 num">${fmtMoney(totalPaid)}</span>
+        </div>
+        <div class="p-4 rounded-xl border text-center" style="background:var(--rose-soft); border-color:#be123c33">
+          <span class="text-xs text-soft block mb-1">إجمالي المعلق</span>
+          <span class="text-lg font-bold text-rose-600 num">${fmtMoney(totalPending)}</span>
+        </div>
+      </div>
+
+      <h4 class="text-sm font-bold text-main mb-3">العقود المرتبطة</h4>
+      <div class="space-y-2 mb-6">${contractsHtml}</div>
+
+      <h4 class="text-sm font-bold text-main mb-3">سجل الدفعات الكامل</h4>
+      <div class="surface-2 rounded-xl border border-base overflow-hidden mb-6">
+        <table class="w-full text-right">
+          <thead><tr class="border-b border-base text-[11px] text-soft font-bold"><th class="p-2.5">تاريخ الاستحقاق</th><th class="p-2.5">المبلغ</th><th class="p-2.5">الحالة</th></tr></thead>
+          <tbody>${paymentsHtml}</tbody>
+        </table>
+      </div>
+
+      <div class="flex flex-wrap gap-2 sm:gap-3">
+        <button onclick="printTenantStatement('${tenant.id}')" class="w-full sm:w-auto sm:flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl text-sm flex items-center justify-center gap-2"><i class="fa-solid fa-file-pdf"></i> تصدير كشف حساب PDF</button>
+        <div class="flex gap-2 flex-1 sm:flex-initial">
+          <a href="${buildTelLink(tenant.phone)}" class="flex-1 sm:flex-initial text-white font-semibold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2" style="background:var(--indigo)"><i class="fa-solid fa-phone"></i></a>
+          <a href="${buildWaLink(tenant.phone, 'مرحباً ' + tenant.name + '، نود التواصل معكم بخصوص حسابكم الإيجاري.')}" target="_blank" class="flex-1 sm:flex-initial btn-wa text-white font-semibold py-2.5 px-3 sm:px-5 rounded-xl text-sm flex items-center justify-center gap-2 whitespace-nowrap"><i class="fa-brands fa-whatsapp"></i> واتساب</a>
+          <a href="${buildSmsLink(tenant.phone, 'مرحباً ' + tenant.name + '، نود التواصل معكم بخصوص حسابكم الإيجاري.')}" class="flex-1 sm:flex-initial text-white font-semibold py-2.5 px-3 sm:px-5 rounded-xl text-sm flex items-center justify-center gap-2 whitespace-nowrap" style="background:#475569"><i class="fa-solid fa-comment-sms"></i> SMS</a>
+        </div>
+      </div>
+    `;
+    document.getElementById('tenant-modal').classList.remove('hidden');
+    document.getElementById('tenant-modal').classList.add('flex');
+  }
+
+  function closeTenantModal() {
+    document.getElementById('tenant-modal').classList.add('hidden');
+    document.getElementById('tenant-modal').classList.remove('flex');
+  }
+
+  // ---------- EDIT MODAL (generic) ----------
+  function closeEditModal() {
+    document.getElementById('edit-modal').classList.add('hidden');
+    document.getElementById('edit-modal').classList.remove('flex');
+  }
+
+  function openEditModal(html) {
+    document.getElementById('edit-modal-body').innerHTML = html;
+    document.getElementById('edit-modal').classList.remove('hidden');
+    document.getElementById('edit-modal').classList.add('flex');
+  }
+
+  function editModalHeader(title) {
+    return `
+      <div class="flex justify-between items-center mb-5">
+        <h3 class="text-base font-bold text-main">${title}</h3>
+        <button onclick="closeEditModal()" class="text-faint hover:text-rose-600 text-xl px-2"><i class="fa-solid fa-xmark"></i></button>
+      </div>`;
+  }
+
+  function editProperty(id) {
+    const p = db.properties.find(x => x.id === id);
+    if (!p) return;
+    openEditModal(`
+      ${editModalHeader('تعديل بيانات الوحدة')}
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-soft mb-2">رقم / اسم الوحدة</label>
+          <input type="text" id="edit-prop-title" value="${p.title}" class="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-soft mb-2">نوع العقار</label>
+          <select id="edit-prop-type" class="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="شقة" ${p.type === 'شقة' ? 'selected' : ''}>شقة سكنية</option>
+            <option value="محل" ${p.type === 'محل' ? 'selected' : ''}>محل تجاري</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-soft mb-2">قيمة الإيجار لكل دورة سداد (د.أ)</label>
+          <input type="number" id="edit-prop-rent" value="${p.rent}" class="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-soft mb-2">الحالة الإشغالية</label>
+          <select id="edit-prop-status" class="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="شاغرة" ${p.status === 'شاغرة' ? 'selected' : ''}>شاغرة</option>
+            <option value="مشغولة" ${p.status === 'مشغولة' ? 'selected' : ''}>مشغولة</option>
+          </select>
+        </div>
+        <button onclick="saveEditedProperty('${id}')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl text-sm">حفظ التعديلات</button>
+      </div>
+    `);
+  }
+
+  function saveEditedProperty(id) {
+    const p = db.properties.find(x => x.id === id);
+    if (!p) return;
+    p.title = document.getElementById('edit-prop-title').value;
+    p.type = document.getElementById('edit-prop-type').value;
+    p.rent = parseFloat(document.getElementById('edit-prop-rent').value) || 0;
+    p.status = document.getElementById('edit-prop-status').value;
+    closeEditModal();
+    saveDB();
+  }
+
+  function editTenant(id) {
+    const t = db.tenants.find(x => x.id === id);
+    if (!t) return;
+    openEditModal(`
+      ${editModalHeader('تعديل بيانات المستأجر')}
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-soft mb-2">اسم المستأجر بالكامل</label>
+          <input type="text" id="edit-tenant-name" value="${t.name}" class="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-soft mb-2">رقم الجوال</label>
+          <input type="tel" id="edit-tenant-phone" value="${t.phone}" class="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-soft mb-2">البريد الإلكتروني</label>
+          <input type="email" id="edit-tenant-email" value="${t.email}" class="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+        <button onclick="saveEditedTenant('${id}')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm">حفظ التعديلات</button>
+      </div>
+    `);
+  }
+
+  function saveEditedTenant(id) {
+    const t = db.tenants.find(x => x.id === id);
+    if (!t) return;
+    t.name = document.getElementById('edit-tenant-name').value;
+    t.phone = document.getElementById('edit-tenant-phone').value;
+    t.email = document.getElementById('edit-tenant-email').value;
+    closeEditModal();
+    saveDB();
+  }
+
+  function editContract(id) {
+    const c = db.contracts.find(x => x.id === id);
+    if (!c) return;
+    openEditModal(`
+      ${editModalHeader('تعديل بيانات العقد')}
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-soft mb-2">من تاريخ (بداية العقد)</label>
+          <input type="date" id="edit-contract-start" value="${c.start}" class="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-soft mb-2">إلى تاريخ (نهاية العقد)</label>
+          <input type="date" id="edit-contract-end" value="${c.end}" class="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-soft mb-2">دورية السداد</label>
+          <select id="edit-contract-period" class="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="2" ${c.periodMonths === 2 ? 'selected' : ''}>كل شهرين</option>
+            <option value="4" ${c.periodMonths === 4 ? 'selected' : ''}>كل 4 أشهر</option>
+            <option value="6" ${c.periodMonths === 6 ? 'selected' : ''}>كل 6 أشهر</option>
+            <option value="12" ${c.periodMonths === 12 ? 'selected' : ''}>كل 12 شهر</option>
+          </select>
+        </div>
+        <p class="text-[11px] text-faint leading-relaxed"><i class="fa-solid fa-circle-info ml-1"></i> ملاحظة: تعديل تواريخ العقد أو الدورية هنا لا يعيد توليد جدول الأقساط تلقائياً. لتحديث الأقساط المستقبلية، يفضل إلغاء العقد وإصدار عقد جديد.</p>
+        <button onclick="saveEditedContract('${id}')" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-semibold py-2.5 rounded-xl text-sm">حفظ التعديلات</button>
+      </div>
+    `);
+  }
+
+  function saveEditedContract(id) {
+    const c = db.contracts.find(x => x.id === id);
+    if (!c) return;
+    c.start = document.getElementById('edit-contract-start').value;
+    c.end = document.getElementById('edit-contract-end').value;
+    c.periodMonths = parseInt(document.getElementById('edit-contract-period').value);
+    closeEditModal();
+    saveDB();
+  }
+
+  function editPayment(id) {
+    const p = db.payments.find(x => x.id === id);
+    if (!p) return;
+    openEditModal(`
+      ${editModalHeader('تعديل بيانات القسط')}
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-soft mb-2">مبلغ القسط (د.أ)</label>
+          <input type="number" id="edit-payment-amount" value="${p.amount}" class="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-soft mb-2">تاريخ الاستحقاق</label>
+          <input type="date" id="edit-payment-due" value="${p.dueDate}" class="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-soft mb-2">حالة السداد</label>
+          <select id="edit-payment-status" class="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="معلقة" ${p.status === 'معلقة' ? 'selected' : ''}>معلقة</option>
+            <option value="تم السداد" ${p.status === 'تم السداد' ? 'selected' : ''}>تم السداد</option>
+          </select>
+        </div>
+        <button onclick="saveEditedPayment('${id}')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl text-sm">حفظ التعديلات</button>
+      </div>
+    `);
+  }
+
+  function saveEditedPayment(id) {
+    const p = db.payments.find(x => x.id === id);
+    if (!p) return;
+    const wasPending = p.status === 'معلقة';
+    p.amount = parseFloat(document.getElementById('edit-payment-amount').value) || 0;
+    p.dueDate = document.getElementById('edit-payment-due').value;
+    p.status = document.getElementById('edit-payment-status').value;
+    if (wasPending && p.status === 'تم السداد') {
+      advancePaymentCycle(p);
+    }
+    closeEditModal();
+    saveDB();
+  }
+
+  function printTenantStatement(tenantId) {
+    const tenant = db.tenants.find(t => t.id === tenantId);
+    const payments = db.payments.filter(p => p.tenantId === tenantId).sort((a,b) => new Date(a.dueDate) - new Date(b.dueDate));
+    const totalPaid = payments.filter(p => p.status === 'تم السداد').reduce((s,p) => s + p.amount, 0);
+    const totalPending = payments.filter(p => p.status === 'معلقة').reduce((s,p) => s + p.amount, 0);
+
+    const rows = payments.map(p => {
+      const property = db.properties.find(pr => pr.id === p.propertyId) || { title: '-' };
+      return `<tr>
+        <td style="padding:8px;border:1px solid #ddd;">${p.dueDate}</td>
+        <td style="padding:8px;border:1px solid #ddd;">${property.title}</td>
+        <td style="padding:8px;border:1px solid #ddd;">${fmtMoney(p.amount)}</td>
+        <td style="padding:8px;border:1px solid #ddd;">${p.status}</td>
+      </tr>`;
+    }).join('');
+
+    document.getElementById('print-area').innerHTML = `
+      <div style="font-family:Cairo, sans-serif; direction:rtl; padding:30px;">
+        <h2 style="margin-bottom:4px;">كشف حساب - مجمع أبو ناصر</h2>
+        <p style="color:#555; margin-bottom:20px;">المستأجر: ${tenant.name} | الجوال: ${tenant.phone} | تاريخ التصدير: ${new Date().toLocaleDateString('ar-JO')}</p>
+        <table style="width:100%; border-collapse:collapse; margin-bottom:20px;">
+          <thead><tr style="background:#f1f1f1;"><th style="padding:8px;border:1px solid #ddd;">تاريخ الاستحقاق</th><th style="padding:8px;border:1px solid #ddd;">الوحدة</th><th style="padding:8px;border:1px solid #ddd;">المبلغ</th><th style="padding:8px;border:1px solid #ddd;">الحالة</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <p><b>إجمالي المسدد:</b> ${fmtMoney(totalPaid)} &nbsp;&nbsp; <b>إجمالي المعلق:</b> ${fmtMoney(totalPending)}</p>
+      </div>`;
+    window.print();
+  }
+
+  // ---------- CSV EXPORT ----------
+  function downloadCSV(filename, rows) {
+    const csvContent = rows.map(r => r.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function exportTableCSV(type) {
+    if (type === 'properties') {
+      const rows = [['اسم الوحدة','النوع','الإيجار السنوي','الحالة']];
+      db.properties.forEach(p => rows.push([p.title, p.type, p.rent, p.status]));
+      downloadCSV('الوحدات_العقارية.csv', rows);
+    } else if (type === 'tenants') {
+      const rows = [['الاسم','الجوال','البريد الإلكتروني']];
+      db.tenants.forEach(t => rows.push([t.name, t.phone, t.email]));
+      downloadCSV('المستأجرين.csv', rows);
+    } else if (type === 'contracts') {
+      const rows = [['المستأجر','الوحدة','بداية العقد','نهاية العقد','الدورية (أشهر)']];
+      db.contracts.forEach(c => {
+        const tenant = db.tenants.find(t => t.id === c.tenantId) || { name: '-' };
+        const property = db.properties.find(p => p.id === c.propertyId) || { title: '-' };
+        rows.push([tenant.name, property.title, c.start, c.end, c.periodMonths]);
+      });
+      downloadCSV('العقود.csv', rows);
+    } else if (type === 'payments') {
+      const rows = [['المستأجر','الوحدة','المبلغ','تاريخ الاستحقاق','الحالة']];
+      db.payments.forEach(p => {
+        const tenant = db.tenants.find(t => t.id === p.tenantId) || { name: '-' };
+        const property = db.properties.find(pr => pr.id === p.propertyId) || { title: '-' };
+        rows.push([tenant.name, property.title, p.amount, p.dueDate, p.status]);
+      });
+      downloadCSV('الدفعات.csv', rows);
+    }
+  }
+
+  // ---------- RENDERING ----------
+  function renderAll() {
+    renderAnalytics();
+    renderProperties();
+    renderTenants();
+    renderContracts();
+    renderPayments();
+    renderReminders();
+    renderPulseStrip();
+    runNotificationEngine();
+  }
+
+  function renderAnalytics() {
+    document.getElementById('stat-properties').innerText = db.properties.length;
+    document.getElementById('stat-tenants').innerText = db.tenants.length;
+    document.getElementById('stat-contracts').innerText = db.contracts.length;
+
+    const totalExpected = db.payments.reduce((sum, p) => sum + p.amount, 0);
+    document.getElementById('stat-revenue').innerText = fmtMoney(totalExpected);
+
+    const apts = db.properties.filter(p => p.type === 'شقة');
+    const occupiedApts = apts.filter(p => p.status === 'مشغولة');
+    const aptRate = apts.length ? Math.round((occupiedApts.length / apts.length) * 100) : 0;
+    document.getElementById('rate-apartments').innerText = `${aptRate}%`;
+    document.getElementById('bar-apartments').style.width = `${aptRate}%`;
+
+    const shops = db.properties.filter(p => p.type === 'محل');
+    const occupiedShops = shops.filter(p => p.status === 'مشغولة');
+    const shopRate = shops.length ? Math.round((occupiedShops.length / shops.length) * 100) : 0;
+    document.getElementById('rate-shops').innerText = `${shopRate}%`;
+    document.getElementById('bar-shops').style.width = `${shopRate}%`;
+
+    document.getElementById('payment-paid-count').innerText = db.payments.filter(p => p.status === 'تم السداد').length + ' دفعات';
+    document.getElementById('payment-pending-count').innerText = db.payments.filter(p => p.status === 'معلقة').length + ' دفعات';
+  }
+
+  function renderProperties() {
+    const tbody = document.getElementById('properties-table-body');
+    tbody.innerHTML = '';
+
+    const select = document.getElementById('contract-property');
+    select.innerHTML = '<option value="">-- اختر وحدة شاغرة --</option>';
+    db.properties.forEach(p => {
+      if (p.status === 'شاغرة') select.innerHTML += `<option value="${p.id}">${p.title} (${p.type} - ${p.rent} د.أ)</option>`;
+    });
+
+    const searchTerm = (document.getElementById('search-properties').value || '').trim().toLowerCase();
+    const statusFilter = document.getElementById('filter-properties-status').value;
+    let filtered = db.properties.filter(p => {
+      const matchesSearch = !searchTerm || p.title.toLowerCase().includes(searchTerm);
+      const matchesStatus = !statusFilter || p.status === statusFilter;
+      return matchesSearch && matchesStatus;
+    });
+
+    const startIdx = (pages.properties - 1) * rowsLimit;
+    const paginatedItems = filtered.slice(startIdx, startIdx + rowsLimit);
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-faint text-sm">لا توجد نتائج مطابقة.</td></tr>`;
+    }
+
+    paginatedItems.forEach(p => {
+      const isVacant = p.status === 'شاغرة';
+      const badgeStyle = isVacant ? 'background:var(--emerald-soft); color:var(--emerald); border-color:#15803d33' : 'background:var(--clay-soft); color:var(--clay); border-color:#c2622d33';
+      tbody.innerHTML += `
+        <tr>
+          <td class="p-4 font-bold text-main">${p.title}</td>
+          <td class="p-4"><span class="text-xs font-semibold surface-2 text-soft px-2.5 py-1 rounded-md border border-base">${p.type}</span></td>
+          <td class="p-4 font-semibold text-indigo-600 num">${p.rent.toLocaleString('ar-JO')} د.أ</td>
+          <td class="p-4"><span class="chip" style="${badgeStyle}">${p.status}</span></td>
+          <td class="p-4 text-center whitespace-nowrap">
+            <button onclick="editProperty('${p.id}')" class="text-indigo-500 hover:text-indigo-700 p-2 transition-colors"><i class="fa-regular fa-pen-to-square"></i></button>
+            <button onclick="deleteProperty('${p.id}')" class="text-rose-500 hover:text-rose-700 p-2 transition-colors"><i class="fa-regular fa-trash-can"></i></button>
+          </td>
+        </tr>
+      `;
+    });
+    setupPagination('pagination-properties', filtered.length, 'properties');
+  }
+
+  function renderTenants() {
+    const tbody = document.getElementById('tenants-table-body');
+    tbody.innerHTML = '';
+
+    const select = document.getElementById('contract-tenant');
+    select.innerHTML = '<option value="">-- اختر مستأجر من النظام --</option>';
+    db.tenants.forEach(t => select.innerHTML += `<option value="${t.id}">${t.name}</option>`);
+
+    const searchTerm = (document.getElementById('search-tenants').value || '').trim().toLowerCase();
+    let filtered = db.tenants.filter(t => !searchTerm || t.name.toLowerCase().includes(searchTerm) || (t.phone || '').includes(searchTerm));
+
+    const startIdx = (pages.tenants - 1) * rowsLimit;
+    const paginatedItems = filtered.slice(startIdx, startIdx + rowsLimit);
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-faint text-sm">لا توجد نتائج مطابقة.</td></tr>`;
+    }
+
+    paginatedItems.forEach(t => {
+      tbody.innerHTML += `
+        <tr class="cursor-pointer" onclick="openTenantModal('${t.id}')">
+          <td class="p-4 font-bold text-main">${t.name} <i class="fa-solid fa-circle-info text-faint text-[10px] mr-1"></i></td>
+          <td class="p-4 font-semibold text-soft" style="direction:ltr; text-align:right;">${t.phone}</td>
+          <td class="p-4 text-faint text-xs">${t.email}</td>
+          <td class="p-4 text-center whitespace-nowrap" onclick="event.stopPropagation()">
+            <a href="${buildTelLink(t.phone)}" class="text-indigo-500 hover:text-indigo-700 p-2 transition-colors inline-block"><i class="fa-solid fa-phone"></i></a>
+            <a href="${buildWaLink(t.phone, 'مرحباً ' + t.name + '،')}" target="_blank" class="text-emerald-500 hover:text-emerald-700 p-2 transition-colors inline-block"><i class="fa-brands fa-whatsapp"></i></a>
+            <a href="${buildSmsLink(t.phone, 'مرحباً ' + t.name + '،')}" class="text-slate-500 hover:text-slate-700 p-2 transition-colors inline-block"><i class="fa-solid fa-comment-sms"></i></a>
+            <button onclick="editTenant('${t.id}')" class="text-indigo-500 hover:text-indigo-700 p-2 transition-colors"><i class="fa-regular fa-pen-to-square"></i></button>
+            <button onclick="deleteTenant('${t.id}')" class="text-rose-500 hover:text-rose-700 p-2 transition-colors"><i class="fa-regular fa-trash-can"></i></button>
+          </td>
+        </tr>
+      `;
+    });
+    setupPagination('pagination-tenants', filtered.length, 'tenants');
+  }
+
+  function renderContracts() {
+    const tbody = document.getElementById('contracts-table-body');
+    tbody.innerHTML = '';
+
+    const searchTerm = (document.getElementById('search-contracts').value || '').trim().toLowerCase();
+    let filtered = db.contracts.filter(c => {
+      const tenant = db.tenants.find(t => t.id === c.tenantId);
+      const property = db.properties.find(p => p.id === c.propertyId);
+      if (!searchTerm) return true;
+      return (tenant && tenant.name.toLowerCase().includes(searchTerm)) || (property && property.title.toLowerCase().includes(searchTerm));
+    });
+
+    const startIdx = (pages.contracts - 1) * rowsLimit;
+    const paginatedItems = filtered.slice(startIdx, startIdx + rowsLimit);
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-faint text-sm">لا توجد نتائج مطابقة.</td></tr>`;
+    }
+
+    paginatedItems.forEach(c => {
+      const tenant = db.tenants.find(t => t.id === c.tenantId) || { name: 'غير معروف' };
+      const property = db.properties.find(p => p.id === c.propertyId) || { title: 'تم إزالتها' };
+
+      tbody.innerHTML += `
+        <tr>
+          <td class="p-4 font-bold text-main">${tenant.name}</td>
+          <td class="p-4 font-medium text-soft">${property.title}</td>
+          <td class="p-4 text-xs text-soft">${c.start}</td>
+          <td class="p-4 text-xs text-soft">${c.end}</td>
+          <td class="p-4"><span class="chip" style="background:var(--indigo-soft); color:var(--indigo); border-color:transparent">دورية كل ${c.periodMonths || 12} أشهر</span></td>
+          <td class="p-4 text-center whitespace-nowrap">
+            <button onclick="editContract('${c.id}')" class="text-indigo-500 hover:text-indigo-700 p-2 transition-colors"><i class="fa-regular fa-pen-to-square"></i></button>
+            <button onclick="cancelContract('${c.id}', '${c.propertyId}')" class="text-xs px-3 py-1.5 rounded-xl font-bold transition-all" style="background:var(--rose-soft); color:var(--rose)">إلغاء العقد</button>
+          </td>
+        </tr>
+      `;
+    });
+    setupPagination('pagination-contracts', filtered.length, 'contracts');
+  }
+
+  function renderPayments() {
+    const tbody = document.getElementById('payments-table-body');
+    tbody.innerHTML = '';
+
+    const searchTerm = (document.getElementById('search-payments').value || '').trim().toLowerCase();
+    const statusFilter = document.getElementById('filter-payments-status').value;
+    let filtered = db.payments.filter(p => {
+      const tenant = db.tenants.find(t => t.id === p.tenantId);
+      const property = db.properties.find(pr => pr.id === p.propertyId);
+      const matchesSearch = !searchTerm || (tenant && tenant.name.toLowerCase().includes(searchTerm)) || (property && property.title.toLowerCase().includes(searchTerm));
+      const matchesStatus = !statusFilter || p.status === statusFilter;
+      return matchesSearch && matchesStatus;
+    });
+
+    const startIdx = (pages.payments - 1) * rowsLimit;
+    const paginatedItems = filtered.slice(startIdx, startIdx + rowsLimit);
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-faint text-sm">لا توجد نتائج مطابقة.</td></tr>`;
+    }
+
+    paginatedItems.forEach(p => {
+      const tenant = db.tenants.find(t => t.id === p.tenantId) || { name: 'غير معروف' };
+      const property = db.properties.find(pr => pr.id === p.propertyId) || { title: 'غير معروف' };
+      const isPaid = p.status === 'تم السداد';
+
+      tbody.innerHTML += `
+        <tr>
+          <td class="p-4 font-bold text-main">${tenant.name}</td>
+          <td class="p-4 text-soft">${property.title}</td>
+          <td class="p-4 font-black text-indigo-600 num">${p.amount.toLocaleString('ar-JO')} د.أ</td>
+          <td class="p-4 text-xs font-semibold text-soft">${p.dueDate}</td>
+          <td class="p-4">
+            <span class="chip" style="${isPaid ? 'background:var(--emerald-soft); color:var(--emerald); border-color:#15803d33' : 'background:var(--rose-soft); color:var(--rose); border-color:#be123c33'}">
+              ${p.status}
+            </span>
+          </td>
+          <td class="p-4 text-center whitespace-nowrap">
+            <button onclick="editPayment('${p.id}')" class="text-indigo-500 hover:text-indigo-700 p-2 transition-colors"><i class="fa-regular fa-pen-to-square"></i></button>
+            <button onclick="togglePaymentStatus('${p.id}')" class="text-xs px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer" style="${isPaid ? 'background:var(--surface-2); color:var(--text-soft)' : 'background:#15803d; color:#fff'}">
+              ${isPaid ? 'تغيير لـ معلقة' : 'تأكيد استلام'}
+            </button>
+          </td>
+        </tr>
+      `;
+    });
+    setupPagination('pagination-payments', filtered.length, 'payments');
+  }
+
+  // ---------- NOTIFICATIONS ENGINE ----------
+  function runNotificationEngine() {
+    const list = document.getElementById('notification-list');
+    list.innerHTML = '';
+    let alertsCount = 0;
+    const today = new Date(); today.setHours(0,0,0,0);
+
+    db.contracts.forEach(c => {
+      if (dismissedNotifications.includes(c.id)) return;
+
+      const tenant = db.tenants.find(t => t.id === c.tenantId) || { name: 'مستأجر' };
+      const property = db.properties.find(p => p.id === c.propertyId) || { title: 'وحدة' };
+      const endDate = new Date(c.end);
+      const daysDiff = Math.ceil((endDate - today) / (1000 * 60 * 60 * 24));
+
+      if (daysDiff <= 30 && daysDiff >= 0) {
+        alertsCount++;
+        list.innerHTML += `
+          <div class="p-3 flex items-start justify-between gap-3 text-right" style="background:var(--clay-soft)">
+            <div class="flex items-start gap-2">
+              <div class="mt-0.5" style="color:var(--clay)"><i class="fa-solid fa-triangle-exclamation"></i></div>
+              <div>
+                <h5 class="text-xs font-bold text-main">عقد يوشك على الانتهاء</h5>
+                <p class="text-[11px] text-soft mt-0.5">عقد (${tenant.name}) للـ (${property.title}) ينتهي خلال ${daysDiff} يوم.</p>
+              </div>
+            </div>
+            <button onclick="dismissNotification('${c.id}', event)" class="text-faint hover:text-rose-600 font-bold text-sm px-1 rounded transition-colors cursor-pointer" title="حذف التنبيه">×</button>
+          </div>`;
+      } else if (daysDiff < 0) {
+        alertsCount++;
+        list.innerHTML += `
+          <div class="p-3 flex items-start justify-between gap-3 text-right" style="background:var(--rose-soft)">
+            <div class="flex items-start gap-2">
+              <div class="mt-0.5" style="color:var(--rose)"><i class="fa-solid fa-circle-xmark"></i></div>
+              <div>
+                <h5 class="text-xs font-bold" style="color:var(--rose)">عقد منتهي!</h5>
+                <p class="text-[11px] text-soft mt-0.5">العقد الخاص بـ (${tenant.name}) منتهي وصلاحيته تحتاج تحديث.</p>
+              </div>
+            </div>
+            <button onclick="dismissNotification('${c.id}', event)" class="text-faint hover:text-rose-600 font-bold text-sm px-1 rounded transition-colors cursor-pointer" title="حذف التنبيه">×</button>
+          </div>`;
+      }
+    });
+
+    db.payments.forEach(p => {
+      if (dismissedNotifications.includes(p.id)) return;
+      if (p.status !== 'معلقة') return;
+
+      const dueDate = new Date(p.dueDate);
+      const daysUntilDue = Math.ceil((dueDate - today) / (1000 * 60 * 60 * 24));
+
+      if (daysUntilDue < 0) {
+        // overdue
+        alertsCount++;
+        const tenant = db.tenants.find(t => t.id === p.tenantId) || { name: 'مستأجر' };
+        list.innerHTML += `
+          <div class="p-3 flex items-start justify-between gap-3 text-right" style="background:var(--rose-soft)">
+            <div class="flex items-start gap-2">
+              <div class="mt-0.5" style="color:var(--rose)"><i class="fa-solid fa-wallet"></i></div>
+              <div>
+                <h5 class="text-xs font-bold" style="color:var(--rose)">تأخر في تحصيل الإيجار</h5>
+                <p class="text-[11px] text-soft mt-0.5">تأخر المستأجر (${tenant.name}) في سداد القسط المالي المستحق.</p>
+              </div>
+            </div>
+            <button onclick="dismissNotification('${p.id}', event)" class="text-faint hover:text-rose-600 font-bold text-sm px-1 rounded transition-colors cursor-pointer" title="حذف التنبيه">×</button>
+          </div>`;
+      } else if (daysUntilDue >= 0 && daysUntilDue <= 15) {
+        // due within the next 15 days — early heads-up before the day-before WhatsApp/SMS reminder kicks in
+        alertsCount++;
+        const tenant = db.tenants.find(t => t.id === p.tenantId) || { name: 'مستأجر' };
+        const property = db.properties.find(pr => pr.id === p.propertyId) || { title: 'وحدة' };
+        const dayLabel = daysUntilDue === 0 ? 'اليوم' : `بعد ${daysUntilDue} يوم`;
+        list.innerHTML += `
+          <div class="p-3 flex items-start justify-between gap-3 text-right" style="background:var(--clay-soft)">
+            <div class="flex items-start gap-2">
+              <div class="mt-0.5" style="color:var(--clay)"><i class="fa-solid fa-hourglass-half"></i></div>
+              <div>
+                <h5 class="text-xs font-bold text-main">قسط قادم قريباً</h5>
+                <p class="text-[11px] text-soft mt-0.5">قسط (${tenant.name}) للـ (${property.title}) بقيمة ${fmtMoney(p.amount)} يحين أجله ${dayLabel} (${p.dueDate}).</p>
+              </div>
+            </div>
+            <button onclick="dismissNotification('${p.id}', event)" class="text-faint hover:text-rose-600 font-bold text-sm px-1 rounded transition-colors cursor-pointer" title="حذف التنبيه">×</button>
+          </div>`;
+      }
+    });
+
+    if (alertsCount === 0) {
+      list.innerHTML = `
+        <div class="p-6 text-center text-faint">
+          <i class="fa-solid fa-shield-cat text-2xl mb-2 block"></i>
+          <span class="text-xs font-semibold">لا توجد تنبيهات عاجلة، النظام مستقر</span>
+        </div>`;
+    }
+    document.getElementById('alert-badge').innerText = alertsCount;
+  }
+
+  // ---------- MIGRATION: consolidate old multi-installment data to the new one-row-per-contract model ----------
+  // Earlier versions of this system pre-generated every future installment for a contract up front.
+  // The new model keeps only one active (pending) payment row per contract at a time, generating the
+  // next one automatically after the current one is paid. This runs once on load to clean up any
+  // contracts that still have multiple pending rows from before this change, keeping only the earliest
+  // due pending row per contract and removing the rest (their amounts/dates were already wrong anyway
+  // for any contract affected by the old date-rollover bug, so nothing of value is lost).
+  function migrateToSingleRowPerContract() {
+    const pendingByContract = {};
+    db.payments.forEach(p => {
+      if (p.status !== 'معلقة') return;
+      if (!pendingByContract[p.contractId]) pendingByContract[p.contractId] = [];
+      pendingByContract[p.contractId].push(p);
+    });
+
+    let removedCount = 0;
+    Object.keys(pendingByContract).forEach(contractId => {
+      const rows = pendingByContract[contractId];
+      if (rows.length <= 1) return; // already compliant
+      rows.sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
+      const toRemoveIds = rows.slice(1).map(r => r.id); // keep only the earliest pending row
+      db.payments = db.payments.filter(p => !toRemoveIds.includes(p.id));
+      removedCount += toRemoveIds.length;
+    });
+
+    if (removedCount > 0) {
+      localStorage.setItem('db_payments', JSON.stringify(db.payments));
+      console.log(`تم تنظيف ${removedCount} صف دفعات إضافي متبقي من النظام القديم (الآن صف واحد فقط لكل عقد).`);
+    }
+  }
+
+  // ---------- INIT ----------
+  window.onload = function() {
+    applyTheme(localStorage.getItem('ui_theme') || 'light');
+    migrateToSingleRowPerContract();
+    renderAll();
+  };
+</script>
+</body>
+</html>
